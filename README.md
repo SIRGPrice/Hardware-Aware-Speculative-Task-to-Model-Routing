@@ -430,4 +430,4 @@ We presented Hardware Efficient SWE, the first hardware-aware speculative task-t
 ## Appendix
 
 - [Paper (PDF)](het_swe_router.pdf)
-- [Mathematical annex (PDF)](anexo_ecuaciones.pdf) — every equation of the paper, one by one, with all symbols defined and the values they produce in our setup
+- [Mathematical annex (PDF)](mathematical_annex.pdf) — every equation of the paper, one by one, with all symbols defined and the values they produce in our setup
