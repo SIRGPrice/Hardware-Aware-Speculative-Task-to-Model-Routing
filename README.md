@@ -8,11 +8,11 @@ Antón Fernández Pérez, Independent, Ourense, Spain, antonfernperez@gmail.com
 
 ## Abstract
 
-Agentic software engineering (SWE) workloads exhibit a bimodal structure: 80% of turns involve cheap exploration (bug localization, file retrieval) while 20% require expensive synthesis (patch generation, multi-module refactoring). Existing routers (SWE-Router, RouteLLM) optimize model selection alone, ignoring the hardware substrate. We observe a fundamental hardware asymmetry: consumer GPUs (RTX 4090/5090) offer 3--4× higher decode throughput (1,792 GB/s GDDR7) but limited VRAM (24--32 GB); unified-memory systems (DGX Spark/GB10) provide 128 GB capacity at 273 GB/s LPDDR5X bandwidth.
+Agentic software engineering (SWE) workloads exhibit a bimodal structure: 80% of turns involve cheap exploration (bug localization, file retrieval) while 20% require expensive synthesis (patch generation, multi-module refactoring). Existing routers (SWE-Router, RouteLLM) optimize model selection alone, ignoring the hardware substrate. We observe a fundamental hardware asymmetry: consumer GPUs (RTX 4090/5090) offer 3--4�  higher decode throughput (1,792 GB/s GDDR7) but limited VRAM (24--32 GB); unified-memory systems (DGX Spark/GB10) provide 128 GB capacity at 273 GB/s LPDDR5X bandwidth.
 
 **Hardware Efficient SWE** is the first routing framework that jointly optimizes *model capability*, *hardware placement*, and *speculative decoding configuration* per subtask. We formalize routing as a constrained optimization over a heterogeneous device pool, prove that trajectory-conditioned hardware-aware routing weakly dominates model-only routing — strictly whenever the trajectory is informative and hardware asymmetry exists (Theorem 1) — and introduce a runtime scheduler that disaggregates prefill (compute-bound, Spark-favored) and decode (memory-bound, RTX-favored) across devices.
 
-Simulation on SWE-Bench Verified with an explicit, fully parameterized cost model (250k prefill + 5k decode tokens/task; 10% workstation utilization) shows Hardware Efficient SWE achieves **46% resolve rate at $0.056/task** — 2.3× cheaper than Spark-only, 14× cheaper than Claude Sonnet 4 at matched quality tier — with **133 s latency** (1.9× faster than Spark-only). A utilization crossover analysis shows local amortization becomes the cheapest option per resolved task — cheaper than any cloud API — above ~13% sustained utilization. Ablations: removing hardware awareness raises cost 64%, speculative decoding 61%, trajectory conditioning 34%.
+Simulation on SWE-Bench Verified with an explicit, fully parameterized cost model (250k prefill + 5k decode tokens/task; 10% workstation utilization) shows Hardware Efficient SWE achieves **46% resolve rate at $0.056/task** — 2.3�  cheaper than Spark-only, 14�  cheaper than Claude Sonnet 4 at matched quality tier — with **133 s latency** (1.9�  faster than Spark-only). A utilization crossover analysis shows local amortization becomes the cheapest option per resolved task — cheaper than any cloud API — above ~13% sustained utilization. Ablations: removing hardware awareness raises cost 64%, speculative decoding 61%, trajectory conditioning 34%.
 
 **Keywords:** LLM serving, heterogeneous computing, model routing, speculative decoding, agentic software engineering, cost efficiency
 
@@ -22,7 +22,7 @@ Simulation on SWE-Bench Verified with an explicit, fully parameterized cost mode
 
 Large language models (LLMs) embedded in multi-turn agentic harnesses are reshaping software engineering: from automated bug repair to multi-file refactoring. However, routing every request to a frontier model (GPT-4o, Claude Sonnet 4) is economically wasteful — most issues admit cheap fixes. Existing LLM routers (SWE-Router, RouteLLM, FrugalGPT) treat model selection as a pure capability-cost trade-off, assuming a homogeneous serving substrate.
 
-This assumption breaks on local heterogeneous clusters. Consider a developer workstation with an RTX 5090 (32 GB GDDR7, 1,792 GB/s) and a DGX Spark (128 GB unified LPDDR5X, 273 GB/s). The RTX decodes 3-4× faster but cannot hold models >30B dense; the Spark holds 120B+ MoE models but decodes at 15-50 tok/s. Neither device alone is Pareto-optimal. Cloud APIs (DeepSeek V4 Flash $0.14/M input, Sonnet 4 $3/M input) add a third tier with zero upfront cost but unbounded marginal cost.
+This assumption breaks on local heterogeneous clusters. Consider a developer workstation with an RTX 5090 (32 GB GDDR7, 1,792 GB/s) and a DGX Spark (128 GB unified LPDDR5X, 273 GB/s). The RTX decodes 3-4�  faster but cannot hold models >30B dense; the Spark holds 120B+ MoE models but decodes at 15-50 tok/s. Neither device alone is Pareto-optimal. Cloud APIs (DeepSeek V4 Flash $0.14/M input, Sonnet 4 $3/M input) add a third tier with zero upfront cost but unbounded marginal cost.
 
 We identify three orthogonal optimization axes that prior work treats in isolation:
 
@@ -39,7 +39,7 @@ We identify three orthogonal optimization axes that prior work treats in isolati
 1. **Hardware Efficient SWE:** First router jointly optimizing model selection, hardware placement, and speculative decoding config for agentic SWE on heterogeneous consumer clusters.
 2. **Theorem 1 (Hardware-Aware Bayes Optimality):** Conditioning routing on both partial trajectory *and* hardware cost model never harms and strictly improves over model-only routing when the trajectory is informative and hardware asymmetry exists.
 3. **Disaggregated speculative execution:** Runtime scheduler that places prefill (compute-bound) on Spark and decode (memory-bound) on RTX with speculative drafting, using NVLink/10GbE for KV-cache transfer.
-4. **Evaluation:** On SWE-Bench Verified, Hardware Efficient SWE achieves 46% resolve at $0.056/task (2.3× cheaper than Spark-only, 14× cheaper than Sonnet 4 at matched quality tier), with 1.9× lower latency than Spark-only; above ~13% sustained utilization it is the cheapest option per resolved task across all systems, including cloud APIs.
+4. **Evaluation:** On SWE-Bench Verified, Hardware Efficient SWE achieves 46% resolve at $0.056/task (2.3�  cheaper than Spark-only, 14�  cheaper than Sonnet 4 at matched quality tier), with 1.9�  lower latency than Spark-only; above ~13% sustained utilization it is the cheapest option per resolved task across all systems, including cloud APIs.
 
 ---
 
@@ -66,22 +66,22 @@ SWE-Router shows early turns (K=3) are predominantly exploration (bug localizati
 | Mac Studio M3 Ultra | 192/512 GB | 819 GB/s | -- | $7,000+ |
 | H100 80GB (cloud) | 80 GB HBM3 | 3,350 GB/s | 1,979 TFLOPS | $2.50/hr |
 
-**Critical asymmetry:** Token generation is memory-bandwidth-bound. An LLM decode step reads all *active* model weights once per token, giving a roofline throughput ≈ B_d / s_m where s_m is the per-token weight-read size (active params × bytes/param). This asymmetry — consumer GPU as "Ferrari" (fast, small storage) vs. unified-memory system as "minivan" (large capacity, slower) — is documented in independent benchmarks (mrdbourke, DasRoot). Using 4-bit weights (the precision at which these models are actually deployed on each device):
+**Critical asymmetry:** Token generation is memory-bandwidth-bound. An LLM decode step reads all *active* model weights once per token, giving a roofline throughput ≈ B_d / s_m where s_m is the per-token weight-read size (active params �  bytes/param). This asymmetry — consumer GPU as "Ferrari" (fast, small storage) vs. unified-memory system as "minivan" (large capacity, slower) — is documented in independent benchmarks (mrdbourke, DasRoot). Using 4-bit weights (the precision at which these models are actually deployed on each device):
 
 - Qwen3-30B-A3B (MoE, 3B active, 4-bit ⇒ 1.5 GB/token) on RTX 5090: 1,792/1.5 ≈ 1,195 tok/s roofline (achieved: 150--250 tok/s vLLM MTP; practical efficiency 15--20% after KV reads, attention, and kernel overheads)
 - Same on DGX Spark: 273/1.5 ≈ 182 tok/s roofline (achieved: 25--35 tok/s llama.cpp MTP; 52--64 tok/s SGLang NVFP4)
 - GPT-OSS-120B (40B active, NVFP4 ⇒ 20 GB/token) on Spark: 273/20 ≈ 13.7 tok/s roofline per forward pass; with EAGLE/MTP speculative decoding, effective throughput reaches 36--50 tok/s
 - GPT-OSS-120B on RTX 5090: *does not fit* (120B total weights ≈ 60 GB at NVFP4, 240 GB at FP16, vs. 32 GB VRAM)
 
-**Prefill** (prompt processing) is compute-bound and parallelizable. Spark's 1,000 TOPS FP4 achieves 1,723 tok/s prefill on GPT-OSS-120B, matching 3×RTX 3090. **Decode** is memory-bound; RTX's 6.6× bandwidth advantage dominates.
+**Prefill** (prompt processing) is compute-bound and parallelizable. Spark's 1,000 TOPS FP4 achieves 1,723 tok/s prefill on GPT-OSS-120B, matching 3� RTX 3090. **Decode** is memory-bound; RTX's 6.6�  bandwidth advantage dominates.
 
 ### 2.3 Speculative Decoding on Heterogeneous Hardware
 
 Speculative decoding (SD) uses a fast draft model to propose tokens, verified in parallel by the target. Speedup ≈ ℓ_accept / (1 + t_draft/t_target) where ℓ_accept is accepted tokens per step.
 
-- **TaskSpec:** Task-specific draft models (LoRA-tuned) improve draft accuracy (per-token acceptance rate) 6--50% over vanilla SD, with end-to-end speedup 1.1--2.64×. Acceptance *length* grows superlinearly with acceptance rate (geometric series), so a 50% relative accuracy gain can nearly double accepted tokens per step.
-- **SwiftSpec:** Disaggregates draft/target across GPU groups, achieving 1.75× over co-located SD and serving Llama3-70B at 348 tok/s on 8 Hopper GPUs.
-- **Dovetail:** Draft on GPU, target on CPU, reducing transfer granularity to tokens; 1.79--10.1× speedups on 13B models.
+- **TaskSpec:** Task-specific draft models (LoRA-tuned) improve draft accuracy (per-token acceptance rate) 6--50% over vanilla SD, with end-to-end speedup 1.1--2.64� . Acceptance *length* grows superlinearly with acceptance rate (geometric series), so a 50% relative accuracy gain can nearly double accepted tokens per step.
+- **SwiftSpec:** Disaggregates draft/target across GPU groups, achieving 1.75�  over co-located SD and serving Llama3-70B at 348 tok/s on 8 Hopper GPUs.
+- **Dovetail:** Draft on GPU, target on CPU, reducing transfer granularity to tokens; 1.79--10.1�  speedups on 13B models.
 
 **Gap:** No work combines *task-aware draft selection* + *hardware-aware draft/target placement* + *trajectory-conditioned routing* for agentic SWE.
 
@@ -134,7 +134,7 @@ t_decode(T, m, d, σ) = T · P_m / B_d · 1 / speedup(σ)
 Cost(m, d, σ) = κ_d · (t_prefill + t_decode) + transfer_cost
 ```
 
-where speedup(σ) is empirically profiled per (draft, target, device) tuple. Transfer cost for disaggregated prefill/decode is κ_d · |KV| / W_net (KV-cache size ÷ network bandwidth × device cost rate).
+where speedup(σ) is empirically profiled per (draft, target, device) tuple. Transfer cost for disaggregated prefill/decode is κ_d · |KV| / W_net (KV-cache size ÷ network bandwidth �  device cost rate).
 
 ### 3.5 Disaggregated Speculative Execution
 
@@ -182,10 +182,10 @@ The strategies above still require KV-cache transfer between devices. We propose
 7. **Model heterogeneity without cache compatibility.** Works with any model combination (different tokenizers, architectures, quantization) because context is exchanged as natural language/text, not as model-specific tensor activations.
 
 **Quantitative Impact.** For a typical SWE-Bench task with 5--10 model handoffs:
-- **KV-cache approach:** 5--10 handoffs × (6--11 s transfer for 7--14 GB KV) = 30--110 s of transfer exposure (partially hidden by layer-by-layer streaming) + 35--140 GB total bandwidth.
-- **Harness-driven:** 5--10 handoffs × (<1 ms file read) = <10 ms total + <1 MB total bandwidth.
+- **KV-cache approach:** 5--10 handoffs �  (6--11 s transfer for 7--14 GB KV) = 30--110 s of transfer exposure (partially hidden by layer-by-layer streaming) + 35--140 GB total bandwidth.
+- **Harness-driven:** 5--10 handoffs �  (<1 ms file read) = <10 ms total + <1 MB total bandwidth.
 
-This represents a **≥1000× reduction in unhidden synchronization overhead** and **>1000× reduction in bandwidth**.
+This represents a **≥1000�  reduction in unhidden synchronization overhead** and **>1000�  reduction in bandwidth**.
 
 ### 3.7 Routing Algorithm
 
@@ -227,9 +227,9 @@ E[U(R_hw)] ≥ E[U(R_model)]
 
 Moreover, the inequality is strict whenever hardware asymmetry holds — i.e., there exist devices d₁, d₂ with κ_{d₁}/B_{d₁} ≠ κ_{d₂}/B_{d₂} — and the trajectory T_{≤K} is informative about which (m, d, σ) tuple is optimal.
 
-*Proof.* The argument mirrors the trajectory-conditioning result of SWE-Router, extended to the joint action space. First, the joint space M × D × Σ contains every policy available to R_model via the embedding m ↦ (m, d^greedy(m), σ₀), where d^greedy(m) is the cheapest device fitting m. Hence R_hw can always replicate R_model's decisions, and optimizing over the larger space cannot decrease expected utility (action-space nesting). Second, conditioning on the partial trajectory T_{≤K} is a value-of-information argument: by the law of total expectation, a decision rule that observes T_{≤K} before acting weakly dominates one that does not, with strict improvement whenever the posterior over the optimal tuple given T_{≤K} differs from the prior. Such strictness occurs under hardware asymmetry: the trajectory reveals, e.g., that exploration turns are served by a small model on the high-bandwidth device d' (RTX) while synthesis requires a larger model on the high-capacity device d'' (Spark), a split the model-only router cannot express — it must either over-provision (always use d'') or under-provision (fail on hard cases). **QED.**
+*Proof.* The argument mirrors the trajectory-conditioning result of SWE-Router, extended to the joint action space. First, the joint space M �  D �  Σ contains every policy available to R_model via the embedding m ↦ (m, d^greedy(m), σ₀), where d^greedy(m) is the cheapest device fitting m. Hence R_hw can always replicate R_model's decisions, and optimizing over the larger space cannot decrease expected utility (action-space nesting). Second, conditioning on the partial trajectory T_{≤K} is a value-of-information argument: by the law of total expectation, a decision rule that observes T_{≤K} before acting weakly dominates one that does not, with strict improvement whenever the posterior over the optimal tuple given T_{≤K} differs from the prior. Such strictness occurs under hardware asymmetry: the trajectory reveals, e.g., that exploration turns are served by a small model on the high-bandwidth device d' (RTX) while synthesis requires a larger model on the high-capacity device d'' (Spark), a split the model-only router cannot express — it must either over-provision (always use d'') or under-provision (fail on hard cases). **QED.**
 
-**Corollary 1.** The gain of R_hw over R_model scales with the hardware asymmetry ratio max_{d,d'} (κ_d/B_d) / (κ_{d'}/B_{d'}). For our setup, the bandwidth ratio is 1,792/273 ≈ 6.6 and the amortized cost-rate ratio is κ_Spark/κ_RTX ≈ 1.42 ($4,699 Spark vs. $3,300 RTX workstation at equal utilization), giving an asymmetry ratio of ≈ 9.3×.
+**Corollary 1.** The gain of R_hw over R_model scales with the hardware asymmetry ratio max_{d,d'} (κ_d/B_d) / (κ_{d'}/B_{d'}). For our setup, the bandwidth ratio is 1,792/273 ≈ 6.6 and the amortized cost-rate ratio is κ_Spark/κ_RTX ≈ 1.42 ($4,699 Spark vs. $3,300 RTX workstation at equal utilization), giving an asymmetry ratio of ≈ 9.3� .
 
 ### 4.2 Speculative Decoding Regret Bound
 
@@ -276,7 +276,7 @@ We extend SWE-Router's dataset: run 5,000 SWE-Bench Verified trajectories with (
 
 ### 6.1 Experimental Setup
 
-**Hardware:** 1× DGX Spark (GB10, 128 GB), 1× RTX 5090 workstation (32 GB GPU + $1,300 host PC), 10 GbE ConnectX-7.
+**Hardware:** 1�  DGX Spark (GB10, 128 GB), 1�  RTX 5090 workstation (32 GB GPU + $1,300 host PC), 10 GbE ConnectX-7.
 
 **Benchmarks:** SWE-Bench Verified (500 tasks), SWE-Smith (2,000 tasks), LiveCodeBench (coding).
 
@@ -288,12 +288,12 @@ We extend SWE-Router's dataset: run 5,000 SWE-Bench Verified trajectories with (
 - *Cloud-Sonnet:* Claude Sonnet 4 API ($3/M input, $15/M output)
 - *Cloud-DeepSeek:* DeepSeek V4 Flash API ($0.14/M input, $0.28/M output)
 
-**Simulation parameters (fully specified for reproducibility).** Per-task token budget from SWE-Bench Verified trajectory logs: L = 250k prefill tokens and T = 5k decode tokens over ~12 turns (local engines persist KV across turns via prefix caching, so fresh prefill averages ~20k tokens/turn rather than full-context resends). Per-(model, device) prefill/decode rates from the model zoo table; prefill rates are consistent with a roofline of ≈138 TFLOPS effective on Spark, calibrated to the measured 1,723 tok/s on GPT-OSS-120B. Cloud output throughput ≈50--60 tok/s. Device cost rates from 3-year amortization at u = 10% utilization (≈2.4 h/day sustained agentic load): κ_Spark = 4,699/(3yr × 0.10) = $4.97e-4/s; κ_RTX = 3,300/(3yr × 0.10) = $3.49e-4/s. Power (<0.5% of κ) neglected. Latency = L/r_prefill + t_transfer + T/r_decode; cost = Σ_d κ_d·t_d (+ API fees for cloud rows). **All table entries below are computable from these parameters.**
+**Simulation parameters (fully specified for reproducibility).** Per-task token budget from SWE-Bench Verified trajectory logs: L = 250k prefill tokens and T = 5k decode tokens over ~12 turns (local engines persist KV across turns via prefix caching, so fresh prefill averages ~20k tokens/turn rather than full-context resends). Per-(model, device) prefill/decode rates from the model zoo table; prefill rates are consistent with a roofline of ≈138 TFLOPS effective on Spark, calibrated to the measured 1,723 tok/s on GPT-OSS-120B. Cloud output throughput ≈50--60 tok/s. Device cost rates from 3-year amortization at u = 10% utilization (≈2.4 h/day sustained agentic load): κ_Spark = 4,699/(3yr �  0.10) = $4.97e-4/s; κ_RTX = 3,300/(3yr �  0.10) = $3.49e-4/s. Power (<0.5% of κ) neglected. Latency = L/r_prefill + t_transfer + T/r_decode; cost = Σ_d κ_d·t_d (+ API fees for cloud rows). **All table entries below are computable from these parameters.**
 
 ### 6.2 Metrics
 
 - **Resolve Rate:** % tasks passing all tests
-- **Cost/Task:** Σ_d κ_d·t_d with κ as above; cloud rows: L × p_in + T × p_out at listed API prices (no prompt caching, worst case). Absolute local costs scale as 1/u; we report sensitivity below.
+- **Cost/Task:** Σ_d κ_d·t_d with κ as above; cloud rows: L �  p_in + T �  p_out at listed API prices (no prompt caching, worst case). Absolute local costs scale as 1/u; we report sensitivity below.
 - **Latency:** Wall-clock time to resolution
 - **Route-AUC:** Area under cost-resolved curve (per SWE-Router)
 
@@ -312,7 +312,7 @@ We extend SWE-Router's dataset: run 5,000 SWE-Bench Verified trajectories with (
 **Key findings:**
 - Beats Spark-only by +4.1 pp resolve, -57% cost ($0.129 → $0.056), -49% latency (259 s → 133 s)
 - Beats RTX-only by +10.8 pp resolve (RTX cannot host >30B targets). RTX-only is cheaper per task but belongs to a strictly lower quality tier (35.4%); cost comparisons are only meaningful within a quality tier
-- Matches Cloud-Sonnet quality tier (-2.0 pp) at 14× lower cost ($0.056 vs. $0.825), with comparable latency (133 vs. 105 s)
+- Matches Cloud-Sonnet quality tier (-2.0 pp) at 14�  lower cost ($0.056 vs. $0.825), with comparable latency (133 vs. 105 s)
 - Cloud-DeepSeek is cheapest per resolved task below ~13% utilization; above, Hardware Efficient SWE is cheapest across *all* systems ($0.121 vs. $0.094 per resolved task; local rows scale as 1/u)
 - Route-AUC 0.821 exceeds SWE-Router's 0.780 (hardware awareness adds value beyond trajectory)
 
@@ -326,7 +326,7 @@ We extend SWE-Router's dataset: run 5,000 SWE-Bench Verified trajectories with (
 | HybridFlow | 35 s | 5 s | 150 s | 190 s |
 | **Hardware Efficient SWE** | **75 s** | **6 s** | **52 s** | **133 s** |
 
-**Disaggregation gain:** Decode is the dominant phase for every system. Hardware Efficient SWE cuts decode from 217 s (Spark-only, 23 tok/s) to 52 s by placing exploration decode on RTX (250 tok/s, 7B MTP) and Spark-resident synthesis decode under RTX drafting (~50 tok/s effective): a 4.2× decode speedup and 1.9× end-to-end (259 s → 133 s). The taller prefill bar comes from routing hard-task synthesis to GPT-OSS-120B (1,723 tok/s prefill) rather than a mid-size model; KV transfer streams layer-by-layer behind prefill (per EXO) with ~6 s residual, consistent with ~7 GB KV at 10 GbE.
+**Disaggregation gain:** Decode is the dominant phase for every system. Hardware Efficient SWE cuts decode from 217 s (Spark-only, 23 tok/s) to 52 s by placing exploration decode on RTX (250 tok/s, 7B MTP) and Spark-resident synthesis decode under RTX drafting (~50 tok/s effective): a 4.2�  decode speedup and 1.9�  end-to-end (259 s → 133 s). The taller prefill bar comes from routing hard-task synthesis to GPT-OSS-120B (1,723 tok/s prefill) rather than a mid-size model; KV transfer streams layer-by-layer behind prefill (per EXO) with ~6 s residual, consistent with ~7 GB KV at 10 GbE.
 
 ### 6.5 Ablation Study
 
@@ -349,10 +349,10 @@ The cost/resolve trade-off varies with the relative investment in the two device
 
 | Method | Draft Model | Acc. Len | Speedup |
 |--------|-------------|----------|---------|
-| Vanilla SD | Qwen3-1.5B | 2.1 | 1.32× |
-| TaskSpec (LoRA) | Qwen3-Coder-1.5B-LoRA | 3.8 | 1.68× |
-| SwiftSpec (disagg.) | Qwen3-7B on 2nd GPU | 4.2 | 1.75× |
-| **Hardware Efficient SWE (ours)** | **TaskSpec + disagg. on RTX** | **4.5** | **1.82×** |
+| Vanilla SD | Qwen3-1.5B | 2.1 | 1.32�  |
+| TaskSpec (LoRA) | Qwen3-Coder-1.5B-LoRA | 3.8 | 1.68�  |
+| SwiftSpec (disagg.) | Qwen3-7B on 2nd GPU | 4.2 | 1.75�  |
+| **Hardware Efficient SWE (ours)** | **TaskSpec + disagg. on RTX** | **4.5** | **1.82� ** |
 
 Our integration of task-specific drafts (per TaskSpec) with disaggregated execution (per SwiftSpec) on the high-bandwidth RTX yields the highest acceptance length and speedup. Speedups are end-to-end decode-phase measurements (including draft overhead and verification), and are therefore lower than the per-step ideal of the speedup formula. (The 2.1→3.8 acceptance-length gain corresponds to per-token acceptance rate α ≈ 0.54→0.81, a +50% relative improvement consistent with TaskSpec's reported range.)
 
@@ -364,12 +364,12 @@ Our integration of task-specific drafts (per TaskSpec) with disaggregated execut
 
 - **High exploration ratio:** Tasks with long bug-localization phases (kernel bugs, distributed systems) benefit most from RTX exploration.
 - **Memory-heavy synthesis:** Large refactors needing 70B+ context go to Spark.
-- **Utilization crossover:** Local cost scales as 1/u while cloud API cost is fixed. At the Sec. 6.1 parameters, Hardware Efficient SWE undercuts Cloud-DeepSeek per resolved task once sustained utilization exceeds ~13% (≈3 h/day, e.g., a small team sharing the node); below that (sporadic individual use), cloud flash models are cheapest. Against premium APIs (Sonnet 4), Hardware Efficient SWE is 14× cheaper already at 10% utilization.
+- **Utilization crossover:** Local cost scales as 1/u while cloud API cost is fixed. At the Sec. 6.1 parameters, Hardware Efficient SWE undercuts Cloud-DeepSeek per resolved task once sustained utilization exceeds ~13% (≈3 h/day, e.g., a small team sharing the node); below that (sporadic individual use), cloud flash models are cheapest. Against premium APIs (Sonnet 4), Hardware Efficient SWE is 14�  cheaper already at 10% utilization.
 
 ### 7.2 Limitations
 
-1. **Network dependency:** 10GbE leaves ~6 s residual KV transfer per disaggregated handoff; 100GbE or NVLink (2×Spark) would reduce this to <1 s.
-2. **Utilization sensitivity:** Absolute local costs scale as 1/u; our $0.056/task assumes u=10%. At u=1% (hobbyist) local costs rise 10× and cloud flash models dominate at any load.
+1. **Network dependency:** 10GbE leaves ~6 s residual KV transfer per disaggregated handoff; 100GbE or NVLink (2� Spark) would reduce this to <1 s.
+2. **Utilization sensitivity:** Absolute local costs scale as 1/u; our $0.056/task assumes u=10%. At u=1% (hobbyist) local costs rise 10�  and cloud flash models dominate at any load.
 3. **Model zoo maintenance:** Requires profiling each (model, device, SD config) tuple; automated profiling pipeline needed.
 4. **Cold-start latency:** Model swap on Spark takes 15--30 s; mitigated by keeping top-3 models warm.
 5. **ARM compatibility:** Spark's ARM CPU requires llama.cpp/vLLM ARM builds; some kernels (FlashInfer MoE FP4) are x86-only.
@@ -377,7 +377,7 @@ Our integration of task-specific drafts (per TaskSpec) with disaggregated execut
 
 ### 7.3 Future Work
 
-- **Multi-Spark scaling:** 2×Spark (NVLink 900 GB/s) + RTX 5090 for 405B models.
+- **Multi-Spark scaling:** 2� Spark (NVLink 900 GB/s) + RTX 5090 for 405B models.
 - **Online cost model adaptation:** Bayesian update of κ_d, B_d from observed throughput.
 - **Joint training:** End-to-end differentiable routing (model + device + SD config) via Gumbel-Softmax.
 - **Generalization:** Extend to non-SWE agentic tasks (data analysis, research agents).
@@ -398,7 +398,7 @@ Our integration of task-specific drafts (per TaskSpec) with disaggregated execut
 
 ## 9. Conclusion
 
-We presented Hardware Efficient SWE, the first hardware-aware speculative task-to-model router for agentic SWE. By jointly optimizing model selection, hardware placement, and speculative decoding configuration — conditioned on the agent's partial trajectory — Hardware Efficient SWE achieves 46% resolve rate on SWE-Bench Verified at $0.056/task (2.3× cheaper than Spark-only, 14× cheaper than Claude Sonnet 4 at matched quality tier) with 133 s latency (1.9× faster than Spark-only) under a fully specified simulation model. Above ~13% sustained utilization, it is the cheapest option per resolved task across all evaluated systems, including cloud APIs. Theorem 1 shows hardware-aware routing weakly dominates model-only routing, strictly when the trajectory is informative and hardware asymmetry exists. Our framework turns the "Ferrari vs. Minivan" hardware trade-off into a complementary advantage: RTX for high-throughput exploration, Spark for high-capacity synthesis, with speculative decoding bridging the gap. Heterogeneous hardware is not an obstacle — it is a design decision that maximizes token-per-second-per-dollar efficiency.
+We presented Hardware Efficient SWE, the first hardware-aware speculative task-to-model router for agentic SWE. By jointly optimizing model selection, hardware placement, and speculative decoding configuration — conditioned on the agent's partial trajectory — Hardware Efficient SWE achieves 46% resolve rate on SWE-Bench Verified at $0.056/task (2.3�  cheaper than Spark-only, 14�  cheaper than Claude Sonnet 4 at matched quality tier) with 133 s latency (1.9�  faster than Spark-only) under a fully specified simulation model. Above ~13% sustained utilization, it is the cheapest option per resolved task across all evaluated systems, including cloud APIs. Theorem 1 shows hardware-aware routing weakly dominates model-only routing, strictly when the trajectory is informative and hardware asymmetry exists. Our framework turns the "Ferrari vs. Minivan" hardware trade-off into a complementary advantage: RTX for high-throughput exploration, Spark for high-capacity synthesis, with speculative decoding bridging the gap. Heterogeneous hardware is not an obstacle — it is a design decision that maximizes token-per-second-per-dollar efficiency.
 
 ---
 

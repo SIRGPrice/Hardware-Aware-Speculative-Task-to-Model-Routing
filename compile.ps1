@@ -1,0 +1,2 @@
+$proj = "C:\Users\tonch\Desktop\Heterogenous hardware based speculative task to model router"
+docker run --rm -v "${proj}:/workspace" -w /workspace texlive/texlive:latest sh -c "pdflatex het_swe_router.tex; bibtex het_swe_router; pdflatex het_swe_router.tex; pdflatex het_swe_router.tex"
