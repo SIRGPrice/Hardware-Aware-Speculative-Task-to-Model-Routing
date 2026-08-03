@@ -7,3 +7,7 @@
 *.fls
 *.fdb_latexmk
 *.synctex.gz
+compile.ps1
+*.tex
+*.bib
+*.pdf.tmp
